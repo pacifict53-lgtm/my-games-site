@@ -1,0 +1,26 @@
+[
+  {
+    "title": "The Witcher 3: Wild Hunt",
+    "collection": "Steam",
+    "status": "Пройдено",
+    "genre": "RPG",
+    "platform": "PC",
+    "year": "2015",
+    "rating": "10",
+    "hours": "120",
+    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/292030/header.jpg",
+    "description": "Одна из лучших RPG с открытым миром."
+  },
+  {
+    "title": "Cyberpunk 2077",
+    "collection": "GOG",
+    "status": "Играю",
+    "genre": "RPG / Action",
+    "platform": "PC",
+    "year": "2020",
+    "rating": "9",
+    "hours": "80",
+    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg",
+    "description": "Футуристическая RPG в Найт-Сити."
+  }
+]

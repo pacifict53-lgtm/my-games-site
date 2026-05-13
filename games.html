@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мое игровое наследие</title>
+
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171a23;
+      --panel-light: #1f2430;
+      --text: #f4f6fb;
+      --muted: #9ca3af;
+      --accent: #7c3aed;
+      --accent-hover: #8b5cf6;
+      --danger: #ef4444;
+      --danger-hover: #f87171;
+      --border: #2b3040;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --radius: 16px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(124, 58, 237, 0.22), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.16), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background-image: var(--custom-bg-image, none);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: var(--custom-bg-opacity, 0.28);
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(15, 17, 23, 0.92) 0%, rgba(15, 17, 23, 0.72) 50%, rgba(15, 17, 23, 0.46) 100%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    header,
+    .app {
+      position: relative;
+      z-index: 1;
+    }
+
+    .settings-button {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      border-radius: 50%;
+      z-index: 50;
+      background: rgba(23, 26, 35, 0.92);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      font-size: 22px;
+    }
+
+    .settings-button:hover {
+      background: var(--accent);
+      transform: rotate(25deg) translateY(-1px);
+    }
+
+    header {
+      padding: 28px 28px 16px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 34px;
+      letter-spacing: 0.5px;
+      text-transform: none;
+    }
+
+    .hero-stats {
+      width: min(1180px, calc(100% - 32px));
+      margin: 16px auto 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .hero-stat-card {
+      background: rgba(23, 26, 35, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(4px);
+    }
+
+    .hero-stat-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .hero-stat-card strong {
+      display: block;
+      color: var(--text);
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .app {
+      width: min(1800px, calc(100% - 32px));
+      margin: 0 auto 40px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(23, 26, 35, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(4px);
+    }
+
+    .form-panel {
+      padding: 22px;
+      position: sticky;
+      top: 16px;
+    }
+
+    .form-panel h2,
+    .catalog-panel h2 {
+      margin: 0 0 18px;
+      font-size: 22px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #10131b;
+      color: var(--text);
+      outline: none;
+      font-size: 14px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18);
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button,
+    .link-button {
+      border: none;
+      border-radius: 11px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      color: white;
+      background: var(--accent);
+      transition: 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 14px;
+    }
+
+    button:hover,
+    .link-button:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .secondary {
+      background: #374151;
+    }
+
+    .secondary:hover {
+      background: #4b5563;
+    }
+
+    .danger {
+      background: var(--danger);
+    }
+
+    .danger:hover {
+      background: var(--danger-hover);
+    }
+
+    .catalog-panel {
+      padding: 22px;
+      min-height: 720px;
+      background: rgba(23, 26, 35, 0.84);
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+      align-items: end;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .topbar .field {
+      margin-bottom: 0;
+    }
+
+    .stats {
+      color: var(--muted);
+      margin: -6px 0 16px;
+      font-size: 14px;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .game-card {
+      background: linear-gradient(180deg, rgba(31, 36, 48, 0.96), rgba(18, 21, 30, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px;
+      min-height: 270px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      cursor: pointer;
+      transition: 0.2s ease;
+      overflow: hidden;
+    }
+
+    .game-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(124, 58, 237, 0.65);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .game-logo {
+      width: 100%;
+      height: 92px;
+      border-radius: 12px;
+      object-fit: cover;
+      background:
+        linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(59, 130, 246, 0.18)),
+        #111827;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: block;
+    }
+
+    .game-logo-placeholder {
+      width: 100%;
+      height: 92px;
+      border-radius: 12px;
+      background:
+        linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(59, 130, 246, 0.18)),
+        #111827;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(244, 246, 251, 0.72);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .game-card h3 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .game-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tag {
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #dbeafe;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+    }
+
+    .tag.setting {
+      color: #ede9fe;
+      background: rgba(124, 58, 237, 0.16);
+      border-color: rgba(124, 58, 237, 0.3);
+    }
+
+    .tag.rating {
+      color: #fef3c7;
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+
+    .tag.status {
+      color: #dcfce7;
+      background: rgba(34, 197, 94, 0.13);
+      border-color: rgba(34, 197, 94, 0.28);
+    }
+
+    .tag.hours {
+      color: #cffafe;
+      background: rgba(6, 182, 212, 0.14);
+      border-color: rgba(6, 182, 212, 0.3);
+    }
+
+    .icon-rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid transparent;
+      width: fit-content;
+    }
+
+    .icon-rating.bad {
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .icon-rating.once {
+      color: #fef3c7;
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.36);
+    }
+
+    .icon-rating.cool {
+      color: #dcfce7;
+      background: rgba(34, 197, 94, 0.15);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .icon-rating.legend {
+      color: #fff7ed;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(234, 179, 8, 0.12));
+      border-color: rgba(251, 191, 36, 0.48);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.1);
+    }
+
+    .rating-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .rating-option {
+      position: relative;
+    }
+
+    .rating-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .rating-option span {
+      width: 100%;
+      min-height: 44px;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .rating-option input:checked + span {
+      outline: 2px solid var(--accent);
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .description {
+      color: var(--muted);
+      line-height: 1.42;
+      font-size: 13px;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .card-actions button {
+      flex: 1;
+      padding: 9px 10px;
+      font-size: 13px;
+    }
+
+    .empty {
+      padding: 34px;
+      border: 1px dashed var(--border);
+      border-radius: 15px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 22px;
+    }
+
+    .page-button {
+      min-width: 42px;
+      padding: 10px 13px;
+      background: #374151;
+    }
+
+    .page-button:hover {
+      background: #4b5563;
+    }
+
+    .page-button.active {
+      background: var(--accent);
+      pointer-events: none;
+    }
+
+    .page-button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      width: min(720px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      background: #151923;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .settings-modal {
+      width: min(520px, 100%);
+    }
+
+    .settings-help {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 14px;
+      margin: 0 0 16px;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .range-row input {
+      flex: 1;
+    }
+
+    .range-value {
+      min-width: 52px;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 28px;
+      overflow-wrap: anywhere;
+    }
+
+    .close-button {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 50%;
+      background: #374151;
+      flex: 0 0 auto;
+    }
+
+    .modal-logo {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      background: #111827;
+    }
+
+    .modal-logo-placeholder {
+      width: 100%;
+      height: 220px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      background:
+        linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(59, 130, 246, 0.18)),
+        #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 54px;
+      font-weight: 800;
+      color: rgba(244, 246, 251, 0.74);
+    }
+
+    .modal-description {
+      color: #d1d5db;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      margin: 16px 0;
+    }
+
+    .modal-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .link-icon {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      border-radius: 5px;
+      flex: 0 0 auto;
+    }
+
+    .link-icon-placeholder {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.14);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex: 0 0 auto;
+    }
+
+    .modal-info {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .info-box {
+      background: #10131b;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+    }
+
+    .info-box span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 1500px) {
+      .games-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+
+      .filters-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 1250px) {
+      body::before {
+        width: 100vw;
+        height: 100vh;
+        opacity: var(--custom-bg-opacity, 0.28);
+      }
+
+      body::after {
+        background: rgba(15, 17, 23, 0.72);
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .form-panel {
+        position: static;
+      }
+
+      .games-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .hero-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .games-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .filters-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .hero-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .games-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .buttons,
+      .card-actions,
+      .modal-actions {
+        flex-direction: column;
+      }
+
+      .modal-info {
+        grid-template-columns: 1fr;
+      }
+
+      .rating-options {
+        grid-template-columns: 1fr;
+      }
+
+      .settings-button {
+        top: 12px;
+        right: 12px;
+        width: 44px;
+        height: 44px;
+      }
+
+      header {
+        padding-top: 68px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .games-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <button type="button" class="settings-button" id="settingsButton" title="Настройки фона">⚙️</button>
+
+  <header>
+    <h1>Мое игровое наследие</h1>
+
+    <div class="hero-stats" id="heroStats">
+      <div class="hero-stat-card">
+        <span>Пройденные игры</span>
+        <strong id="completedGamesCount">0</strong>
+      </div>
+
+      <div class="hero-stat-card">
+        <span>Брошенные игры</span>
+        <strong id="abandonedGamesCount">0</strong>
+      </div>
+
+      <div class="hero-stat-card">
+        <span>Общее количество игр</span>
+        <strong id="totalGamesCount">0</strong>
+      </div>
+
+      <div class="hero-stat-card">
+        <span>Всего часов</span>
+        <strong id="totalPlayedHours">0 ч.</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="app">
+    <section class="panel form-panel">
+      <h2 id="formTitle">Добавить игру</h2>
+
+      <form id="gameForm">
+        <input type="hidden" id="gameId" />
+
+        <div class="field">
+          <label for="title">Название игры</label>
+          <input id="title" type="text" placeholder="Например: Hollow Knight" required />
+        </div>
+
+        <div class="field">
+          <label for="logo">Логотип игры</label>
+          <input id="logo" type="file" accept="image/*" />
+        </div>
+
+        <div class="field">
+          <label for="logoUrl">Или ссылка на логотип</label>
+          <input id="logoUrl" type="url" placeholder="https://example.com/logo.jpg" />
+        </div>
+
+        <div class="field">
+          <label for="genre">Жанр</label>
+          <input id="genre" type="text" list="genreOptions" placeholder="Выберите из коллекции или введите новый" />
+          <datalist id="genreOptions"></datalist>
+        </div>
+
+        <div class="field">
+          <label for="setting">Сеттинг</label>
+          <input id="setting" type="text" list="settingOptions" placeholder="Выберите из коллекции или введите новый" />
+          <datalist id="settingOptions"></datalist>
+        </div>
+
+        <div class="field">
+          <label for="developer">Разработчик</label>
+          <input id="developer" type="text" list="developerOptions" placeholder="Выберите из коллекции или введите нового" />
+          <datalist id="developerOptions"></datalist>
+        </div>
+
+        <div class="field">
+          <label for="year">Год выхода</label>
+          <input id="year" type="number" min="1950" max="2100" placeholder="2017" />
+        </div>
+
+        <div class="field">
+          <label for="playedHours">Наиграно часов</label>
+          <input id="playedHours" type="number" min="0" step="0.1" placeholder="Например: 42.5" />
+        </div>
+
+        <div class="field">
+          <label for="rating">Оценка (1–5 звёзд)</label>
+          <input id="rating" type="number" min="1" max="5" step="0.1" placeholder="4.2" />
+        </div>
+
+        <div class="field">
+          <label>Иконка оценки</label>
+
+          <div class="rating-options">
+            <label class="rating-option">
+              <input type="radio" name="iconRating" value="" checked />
+              <span class="icon-rating">Без оценки</span>
+            </label>
+
+            <label class="rating-option">
+              <input type="radio" name="iconRating" value="bad" />
+              <span class="icon-rating bad">👎 Плохо</span>
+            </label>
+
+            <label class="rating-option">
+              <input type="radio" name="iconRating" value="once" />
+              <span class="icon-rating once">✋ На разок</span>
+            </label>
+
+            <label class="rating-option">
+              <input type="radio" name="iconRating" value="cool" />
+              <span class="icon-rating cool">👍 Круто</span>
+            </label>
+
+            <label class="rating-option">
+              <input type="radio" name="iconRating" value="legend" />
+              <span class="icon-rating legend">🏆 Легенда</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="status">Статус</label>
+          <select id="status">
+            <option value="">Не выбран</option>
+            <option value="Планирую">Планирую</option>
+            <option value="Играю">Играю</option>
+            <option value="Пройдено">Пройдено</option>
+            <option value="Брошено">Брошено</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="youtube">YouTube</label>
+          <input id="youtube" type="url" placeholder="https://youtube.com/..." />
+        </div>
+
+        <div class="field">
+          <label for="youtubeIcon">Иконка YouTube с компьютера</label>
+          <input id="youtubeIcon" type="file" accept="image/*" />
+        </div>
+
+        <div class="field">
+          <label for="vkvideo">VK Видео</label>
+          <input id="vkvideo" type="url" placeholder="https://vkvideo.ru/..." />
+        </div>
+
+        <div class="field">
+          <label for="vkvideoIcon">Иконка VK Видео с компьютера</label>
+          <input id="vkvideoIcon" type="file" accept="image/*" />
+        </div>
+
+        <div class="field">
+          <label for="steam">Steam</label>
+          <input id="steam" type="url" placeholder="https://store.steampowered.com/..." />
+        </div>
+
+        <div class="field">
+          <label for="steamIcon">Иконка Steam с компьютера</label>
+          <input id="steamIcon" type="file" accept="image/*" />
+        </div>
+
+        <div class="field">
+          <label for="description">Описание</label>
+          <textarea id="description" placeholder="Краткое описание игры"></textarea>
+        </div>
+
+        <div class="buttons">
+          <button type="submit" id="submitButton">Добавить</button>
+          <button type="button" class="secondary" id="resetButton">Очистить</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel catalog-panel">
+      <h2>Игры</h2>
+
+      <div class="topbar">
+        <div class="field">
+          <label for="search">Поиск</label>
+          <input id="search" type="search" placeholder="Название, жанр, сеттинг, разработчик..." />
+        </div>
+
+        <div class="filters-grid">
+          <div class="field">
+            <label for="filterRating">Мин. оценка</label>
+            <input id="filterRating" type="number" min="1" max="5" step="0.1" placeholder="1" />
+          </div>
+
+          <div class="field">
+            <label for="filterIconRating">Иконка оценки</label>
+            <select id="filterIconRating">
+              <option value="">Любая</option>
+              <option value="bad">👎 Плохо</option>
+              <option value="once">✋ На разок</option>
+              <option value="cool">👍 Круто</option>
+              <option value="legend">🏆 Легенда</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filterGenre">Жанр</label>
+            <select id="filterGenre">
+              <option value="">Любой</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filterSetting">Сеттинг</label>
+            <select id="filterSetting">
+              <option value="">Любой</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filterDeveloper">Разработчик</label>
+            <select id="filterDeveloper">
+              <option value="">Любой</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filterStatus">Статус</label>
+            <select id="filterStatus">
+              <option value="">Любой</option>
+              <option value="Планирую">Планирую</option>
+              <option value="Играю">Играю</option>
+              <option value="Пройдено">Пройдено</option>
+              <option value="Брошено">Брошено</option>
+            </select>
+          </div>
+
+          <button type="button" class="secondary" id="clearFiltersButton">Сброс</button>
+        </div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+      <div class="games-grid" id="gamesGrid"></div>
+      <div class="pagination" id="pagination"></div>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="gameModalOverlay">
+    <article class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle"></h2>
+        <button type="button" class="close-button" id="closeModalButton">×</button>
+      </div>
+
+      <div id="modalLogoContainer"></div>
+
+      <div class="game-meta" id="modalMeta"></div>
+      <p class="modal-description" id="modalDescription"></p>
+
+      <div class="modal-links" id="modalLinks"></div>
+
+      <div class="modal-info" id="modalInfo"></div>
+
+      <div class="modal-actions">
+        <button type="button" id="modalEditButton">Редактировать</button>
+        <button type="button" class="danger" id="modalDeleteButton">Удалить</button>
+      </div>
+    </article>
+  </div>
+
+  <div class="modal-overlay" id="settingsModalOverlay">
+    <article class="modal settings-modal">
+      <div class="modal-header">
+        <h2>Настройки фона</h2>
+        <button type="button" class="close-button" id="closeSettingsButton">×</button>
+      </div>
+
+      <p class="settings-help">
+        Добавьте изображение для заднего фона. Оно будет растянуто на всю страницу и будет находиться позади библиотеки игр.
+      </p>
+
+      <div class="field">
+        <label for="backgroundFile">Картинка с компьютера</label>
+        <input id="backgroundFile" type="file" accept="image/*" />
+      </div>
+
+      <div class="field">
+        <label for="backgroundUrl">Или ссылка на картинку</label>
+        <input id="backgroundUrl" type="url" placeholder="https://example.com/background.jpg" />
+      </div>
+
+      <div class="field">
+        <label for="backgroundOpacity">Прозрачность фона</label>
+        <div class="range-row">
+          <input id="backgroundOpacity" type="range" min="0.05" max="0.9" step="0.01" value="0.28" />
+          <span class="range-value" id="backgroundOpacityValue">28%</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="saveBackgroundButton">Сохранить фон</button>
+        <button type="button" class="secondary" id="clearBackgroundButton">Убрать фон</button>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "gamesCatalogWithCustomLinkIcons";
+    const OLD_STORAGE_KEY = "gamesCatalogWithLogosAndPagination";
+    const BACKGROUND_STORAGE_KEY = "gamesCatalogBackgroundSettings";
+    const GAMES_PER_PAGE = 30;
+
+    const gameForm = document.getElementById("gameForm");
+    const gameId = document.getElementById("gameId");
+    const title = document.getElementById("title");
+    const logo = document.getElementById("logo");
+    const logoUrl = document.getElementById("logoUrl");
+    const genre = document.getElementById("genre");
+    const setting = document.getElementById("setting");
+    const developer = document.getElementById("developer");
+    const year = document.getElementById("year");
+    const playedHours = document.getElementById("playedHours");
+    const rating = document.getElementById("rating");
+    const status = document.getElementById("status");
+    const youtube = document.getElementById("youtube");
+    const youtubeIcon = document.getElementById("youtubeIcon");
+    const vkvideo = document.getElementById("vkvideo");
+    const vkvideoIcon = document.getElementById("vkvideoIcon");
+    const steam = document.getElementById("steam");
+    const steamIcon = document.getElementById("steamIcon");
+    const description = document.getElementById("description");
+
+    const genreOptions = document.getElementById("genreOptions");
+    const settingOptions = document.getElementById("settingOptions");
+    const developerOptions = document.getElementById("developerOptions");
+
+    const formTitle = document.getElementById("formTitle");
+    const submitButton = document.getElementById("submitButton");
+    const resetButton = document.getElementById("resetButton");
+
+    const search = document.getElementById("search");
+    const filterRating = document.getElementById("filterRating");
+    const filterIconRating = document.getElementById("filterIconRating");
+    const filterGenre = document.getElementById("filterGenre");
+    const filterSetting = document.getElementById("filterSetting");
+    const filterDeveloper = document.getElementById("filterDeveloper");
+    const filterStatus = document.getElementById("filterStatus");
+
+    const clearFiltersButton = document.getElementById("clearFiltersButton");
+
+    const stats = document.getElementById("stats");
+    const gamesGrid = document.getElementById("gamesGrid");
+    const pagination = document.getElementById("pagination");
+
+    const completedGamesCount = document.getElementById("completedGamesCount");
+    const abandonedGamesCount = document.getElementById("abandonedGamesCount");
+    const totalGamesCount = document.getElementById("totalGamesCount");
+    const totalPlayedHours = document.getElementById("totalPlayedHours");
+
+    const gameModalOverlay = document.getElementById("gameModalOverlay");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalLogoContainer = document.getElementById("modalLogoContainer");
+    const modalMeta = document.getElementById("modalMeta");
+    const modalDescription = document.getElementById("modalDescription");
+    const modalLinks = document.getElementById("modalLinks");
+    const modalInfo = document.getElementById("modalInfo");
+    const closeModalButton = document.getElementById("closeModalButton");
+    const modalEditButton = document.getElementById("modalEditButton");
+    const modalDeleteButton = document.getElementById("modalDeleteButton");
+
+    const settingsButton = document.getElementById("settingsButton");
+    const settingsModalOverlay = document.getElementById("settingsModalOverlay");
+    const closeSettingsButton = document.getElementById("closeSettingsButton");
+    const backgroundFile = document.getElementById("backgroundFile");
+    const backgroundUrl = document.getElementById("backgroundUrl");
+    const backgroundOpacity = document.getElementById("backgroundOpacity");
+    const backgroundOpacityValue = document.getElementById("backgroundOpacityValue");
+    const saveBackgroundButton = document.getElementById("saveBackgroundButton");
+    const clearBackgroundButton = document.getElementById("clearBackgroundButton");
+
+    let games = JSON.parse(localStorage.getItem(STORAGE_KEY)) ||
+      JSON.parse(localStorage.getItem(OLD_STORAGE_KEY)) ||
+      [];
+
+    let openedGameId = null;
+    let currentPage = 1;
+
+    function saveGames() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function getSafeNumber(value) {
+      const number = Number(String(value || "").replace(",", "."));
+      return Number.isFinite(number) ? number : 0;
+    }
+
+    function formatNumber(value) {
+      const rounded = Math.round(value * 10) / 10;
+      return Number.isInteger(rounded) ? String(rounded) : String(rounded).replace(".", ",");
+    }
+
+    function updateHeroStats() {
+      const completedCount = games.filter(game => game.status === "Пройдено").length;
+      const abandonedCount = games.filter(game => game.status === "Брошено").length;
+      const totalCount = games.length;
+
+      const hoursSum = games.reduce((sum, game) => {
+        return sum + getSafeNumber(game.playedHours);
+      }, 0);
+
+      completedGamesCount.textContent = completedCount;
+      abandonedGamesCount.textContent = abandonedCount;
+      totalGamesCount.textContent = totalCount;
+      totalPlayedHours.textContent = `${formatNumber(hoursSum)} ч.`;
+    }
+
+    function getGameInitials(gameTitle) {
+      const words = String(gameTitle || "?")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+
+      if (words.length === 0) return "?";
+      if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+
+      return (words[0][0] + words[1][0]).toUpperCase();
+    }
+
+    function getLogoHtml(game) {
+      if (game.logo) {
+        return `<img class="game-logo" src="${escapeHtml(game.logo)}" alt="Логотип ${escapeHtml(game.title)}">`;
+      }
+
+      return `<div class="game-logo-placeholder">${escapeHtml(getGameInitials(game.title))}</div>`;
+    }
+
+    function getModalLogoHtml(game) {
+      if (game.logo) {
+        return `<img class="modal-logo" src="${escapeHtml(game.logo)}" alt="Логотип ${escapeHtml(game.title)}">`;
+      }
+
+      return `<div class="modal-logo-placeholder">${escapeHtml(getGameInitials(game.title))}</div>`;
+    }
+
+    function getIconRatingData(value) {
+      const ratings = {
+        bad: { icon: "👎", label: "Плохо", className: "bad" },
+        once: { icon: "✋", label: "На разок", className: "once" },
+        cool: { icon: "👍", label: "Круто", className: "cool" },
+        legend: { icon: "🏆", label: "Легенда", className: "legend" }
+      };
+
+      return ratings[value] || null;
+    }
+
+    function getIconRatingHtml(value) {
+      const ratingData = getIconRatingData(value);
+      if (!ratingData) return "";
+      return `<span class="icon-rating ${ratingData.className}">${ratingData.icon} ${ratingData.label}</span>`;
+    }
+
+    function getIconRatingText(value) {
+      const ratingData = getIconRatingData(value);
+      return ratingData ? `${ratingData.icon} ${ratingData.label}` : "Не указана";
+    }
+
+    function getLinkIconHtml(iconValue, fallbackIcon, label) {
+      if (iconValue) {
+        return `<img class="link-icon" src="${escapeHtml(iconValue)}" alt="${escapeHtml(label)}">`;
+      }
+
+      return `<span class="link-icon-placeholder">${fallbackIcon}</span>`;
+    }
+
+    function getLinkButtonHtml(url, iconValue, fallbackIcon, label) {
+      if (!url) return "";
+
+      return `
+        <a class="link-button" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">
+          ${getLinkIconHtml(iconValue, fallbackIcon, label)}
+          ${escapeHtml(label)}
+        </a>
+      `;
+    }
+
+    function setIconRating(value) {
+      const selectedInput = document.querySelector(`input[name="iconRating"][value="${CSS.escape(value || "")}"]`);
+      if (selectedInput) {
+        selectedInput.checked = true;
+        return;
+      }
+
+      const emptyInput = document.querySelector('input[name="iconRating"][value=""]');
+      if (emptyInput) emptyInput.checked = true;
+    }
+
+    function getSelectedIconRating() {
+      const selectedInput = document.querySelector('input[name="iconRating"]:checked');
+      return selectedInput ? selectedInput.value : "";
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) {
+          resolve("");
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Не удалось загрузить изображение"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function getImageValue(fileInput, urlInput, existingValue = "") {
+      const selectedFile = fileInput.files[0];
+
+      if (selectedFile) return await fileToDataUrl(selectedFile);
+      if (urlInput && urlInput.value.trim()) return urlInput.value.trim();
+      if (existingValue) return existingValue;
+
+      return "";
+    }
+
+    async function getIconValue(fileInput, existingValue = "") {
+      const selectedFile = fileInput.files[0];
+
+      if (selectedFile) return await fileToDataUrl(selectedFile);
+      if (existingValue) return existingValue;
+
+      return "";
+    }
+
+    function normalizeValue(value) {
+      return String(value || "").trim();
+    }
+
+    function getUniqueValues(field) {
+      return [...new Set(
+        games
+          .map(game => normalizeValue(game[field]))
+          .filter(Boolean)
+      )].sort((a, b) => a.localeCompare(b, "ru"));
+    }
+
+    function fillSelectFromGames(selectElement, values, defaultText) {
+      const currentValue = selectElement.value;
+
+      selectElement.innerHTML = `<option value="">${defaultText}</option>`;
+
+      values.forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        selectElement.appendChild(option);
+      });
+
+      const exists = [...selectElement.options].some(option => option.value === currentValue);
+      selectElement.value = exists ? currentValue : "";
+    }
+
+    function fillDatalistFromGames(datalistElement, values) {
+      datalistElement.innerHTML = "";
+
+      values.forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        datalistElement.appendChild(option);
+      });
+    }
+
+    function syncCollectionOptions() {
+      const genres = getUniqueValues("genre");
+      const settings = getUniqueValues("setting");
+      const developers = getUniqueValues("developer");
+
+      fillDatalistFromGames(genreOptions, genres);
+      fillDatalistFromGames(settingOptions, settings);
+      fillDatalistFromGames(developerOptions, developers);
+
+      fillSelectFromGames(filterGenre, genres, "Любой");
+      fillSelectFromGames(filterSetting, settings, "Любой");
+      fillSelectFromGames(filterDeveloper, developers, "Любой");
+    }
+
+    function getFilteredGames() {
+      const query = search.value.trim().toLowerCase();
+      const minRating = filterRating.value === "" ? null : Number(filterRating.value);
+      const selectedIconRating = filterIconRating.value;
+      const selectedGenre = filterGenre.value;
+      const selectedSetting = filterSetting.value;
+      const selectedDeveloper = filterDeveloper.value;
+      const selectedStatus = filterStatus.value;
+
+      return games.filter(game => {
+        const searchText = [
+          game.title,
+          game.genre,
+          game.setting,
+          game.developer,
+          game.year,
+          game.playedHours,
+          game.rating,
+          getIconRatingText(game.iconRating),
+          game.status,
+          game.description
+        ].join(" ").toLowerCase();
+
+        const matchesSearch = !query || searchText.includes(query);
+        const matchesRating = minRating === null || Number(game.rating || 0) >= minRating;
+        const matchesIconRating = !selectedIconRating || game.iconRating === selectedIconRating;
+        const matchesGenre = !selectedGenre || game.genre === selectedGenre;
+        const matchesSetting = !selectedSetting || game.setting === selectedSetting;
+        const matchesDeveloper = !selectedDeveloper || game.developer === selectedDeveloper;
+        const matchesStatus = !selectedStatus || game.status === selectedStatus;
+
+        return matchesSearch &&
+          matchesRating &&
+          matchesIconRating &&
+          matchesGenre &&
+          matchesSetting &&
+          matchesDeveloper &&
+          matchesStatus;
+      });
+    }
+
+    function getTotalPages(totalItems) {
+      return Math.max(1, Math.ceil(totalItems / GAMES_PER_PAGE));
+    }
+
+    function renderPagination(totalPages) {
+      pagination.innerHTML = "";
+      if (totalPages <= 1) return;
+
+      const previousButton = document.createElement("button");
+      previousButton.type = "button";
+      previousButton.className = "page-button";
+      previousButton.textContent = "‹";
+      previousButton.disabled = currentPage === 1;
+      previousButton.addEventListener("click", () => {
+        currentPage--;
+        renderGames();
+      });
+      pagination.appendChild(previousButton);
+
+      for (let page = 1; page <= totalPages; page++) {
+        const pageButton = document.createElement("button");
+        pageButton.type = "button";
+        pageButton.className = `page-button${page === currentPage ? " active" : ""}`;
+        pageButton.textContent = page;
+        pageButton.addEventListener("click", () => {
+          currentPage = page;
+          renderGames();
+        });
+        pagination.appendChild(pageButton);
+      }
+
+      const nextButton = document.createElement("button");
+      nextButton.type = "button";
+      nextButton.className = "page-button";
+      nextButton.textContent = "›";
+      nextButton.disabled = currentPage === totalPages;
+      nextButton.addEventListener("click", () => {
+        currentPage++;
+        renderGames();
+      });
+      pagination.appendChild(nextButton);
+    }
+
+    function renderGames() {
+      syncCollectionOptions();
+      updateHeroStats();
+
+      const filteredGames = getFilteredGames();
+      const totalPages = getTotalPages(filteredGames.length);
+
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIndex = (currentPage - 1) * GAMES_PER_PAGE;
+      const endIndex = startIndex + GAMES_PER_PAGE;
+      const gamesOnPage = filteredGames.slice(startIndex, endIndex);
+
+      gamesGrid.innerHTML = "";
+
+      stats.textContent = `Всего игр: ${games.length}. Найдено: ${filteredGames.length}. Страница ${currentPage} из ${totalPages}. На странице до 30 игр.`;
+
+      if (filteredGames.length === 0) {
+        gamesGrid.innerHTML = `<div class="empty">Игры не найдены. Добавьте новую игру или измените фильтры.</div>`;
+        pagination.innerHTML = "";
+        return;
+      }
+
+      gamesOnPage.forEach(game => {
+        const card = document.createElement("article");
+        card.className = "game-card";
+        card.innerHTML = `
+          ${getLogoHtml(game)}
+          <h3>${escapeHtml(game.title)}</h3>
+
+          <div class="game-meta">
+            ${game.genre ? `<span class="tag">${escapeHtml(game.genre)}</span>` : ""}
+            ${game.setting ? `<span class="tag setting">${escapeHtml(game.setting)}</span>` : ""}
+            ${game.rating ? `<span class="tag rating">★ ${escapeHtml(game.rating)}</span>` : ""}
+            ${game.playedHours ? `<span class="tag hours">⏱ ${escapeHtml(game.playedHours)} ч.</span>` : ""}
+            ${game.status ? `<span class="tag status">${escapeHtml(game.status)}</span>` : ""}
+          </div>
+
+          ${getIconRatingHtml(game.iconRating)}
+
+          <p class="description">${escapeHtml(game.description || "Описание не добавлено.")}</p>
+
+          <div class="card-actions">
+            <button type="button" data-action="open">Открыть</button>
+            <button type="button" class="secondary" data-action="edit">Изменить</button>
+            <button type="button" class="danger" data-action="delete">Удалить</button>
+          </div>
+        `;
+
+        card.addEventListener("click", event => {
+          const action = event.target.dataset.action;
+
+          if (action === "edit") {
+            event.stopPropagation();
+            fillForm(game);
+            return;
+          }
+
+          if (action === "delete") {
+            event.stopPropagation();
+            deleteGame(game.id);
+            return;
+          }
+
+          openGameCard(game.id);
+        });
+
+        gamesGrid.appendChild(card);
+      });
+
+      renderPagination(totalPages);
+    }
+
+    function resetForm() {
+      gameForm.reset();
+      gameId.value = "";
+      setIconRating("");
+      formTitle.textContent = "Добавить игру";
+      submitButton.textContent = "Добавить";
+    }
+
+    function fillForm(game) {
+      gameId.value = game.id;
+      title.value = game.title || "";
+      logo.value = "";
+      logoUrl.value = game.logo && !String(game.logo).startsWith("data:") ? game.logo : "";
+      genre.value = game.genre || "";
+      setting.value = game.setting || "";
+      developer.value = game.developer || "";
+      year.value = game.year || "";
+      playedHours.value = game.playedHours || "";
+      rating.value = game.rating || "";
+      setIconRating(game.iconRating || "");
+      status.value = game.status || "";
+      youtube.value = game.youtube || "";
+      youtubeIcon.value = "";
+      vkvideo.value = game.vkvideo || "";
+      vkvideoIcon.value = "";
+      steam.value = game.steam || "";
+      steamIcon.value = "";
+      description.value = game.description || "";
+
+      formTitle.textContent = "Редактировать игру";
+      submitButton.textContent = "Сохранить";
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    gameForm.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const id = gameId.value || crypto.randomUUID();
+      const existingGame = games.find(game => game.id === id);
+
+      const logoValue = await getImageValue(logo, logoUrl, existingGame?.logo || "");
+      const youtubeIconValue = await getIconValue(youtubeIcon, existingGame?.youtubeIcon || "");
+      const vkvideoIconValue = await getIconValue(vkvideoIcon, existingGame?.vkvideoIcon || "");
+      const steamIconValue = await getIconValue(steamIcon, existingGame?.steamIcon || "");
+
+      const gameData = {
+        id,
+        title: title.value.trim(),
+        logo: logoValue,
+        genre: genre.value.trim(),
+        setting: setting.value.trim(),
+        developer: developer.value.trim(),
+        year: year.value,
+        playedHours: playedHours.value,
+        rating: rating.value,
+        iconRating: getSelectedIconRating(),
+        status: status.value,
+        youtube: youtube.value.trim(),
+        youtubeIcon: youtubeIconValue,
+        vkvideo: vkvideo.value.trim(),
+        vkvideoIcon: vkvideoIconValue,
+        steam: steam.value.trim(),
+        steamIcon: steamIconValue,
+        description: description.value.trim()
+      };
+
+      if (gameId.value) {
+        games = games.map(game => game.id === id ? gameData : game);
+      } else {
+        games.unshift(gameData);
+        currentPage = 1;
+      }
+
+      saveGames();
+      resetForm();
+      syncCollectionOptions();
+      updateHeroStats();
+      renderGames();
+    });
+
+    function deleteGame(id) {
+      const selectedGame = games.find(game => game.id === id);
+      if (!selectedGame) return;
+
+      const confirmed = confirm(`Удалить игру "${selectedGame.title}"?`);
+      if (!confirmed) return;
+
+      games = games.filter(game => game.id !== id);
+      saveGames();
+      closeGameCard();
+      syncCollectionOptions();
+      updateHeroStats();
+      renderGames();
+    }
+
+    function openGameCard(id) {
+      const game = games.find(item => item.id === id);
+      if (!game) return;
+
+      openedGameId = id;
+
+      modalTitle.textContent = game.title || "Без названия";
+      modalLogoContainer.innerHTML = getModalLogoHtml(game);
+
+      modalMeta.innerHTML = `
+        ${game.genre ? `<span class="tag">${escapeHtml(game.genre)}</span>` : ""}
+        ${game.setting ? `<span class="tag setting">${escapeHtml(game.setting)}</span>` : ""}
+        ${game.rating ? `<span class="tag rating">★ ${escapeHtml(game.rating)}</span>` : ""}
+        ${game.playedHours ? `<span class="tag hours">⏱ ${escapeHtml(game.playedHours)} ч.</span>` : ""}
+        ${game.status ? `<span class="tag status">${escapeHtml(game.status)}</span>` : ""}
+        ${getIconRatingHtml(game.iconRating)}
+      `;
+
+      modalDescription.textContent = game.description || "Описание не добавлено.";
+
+      modalLinks.innerHTML = `
+        ${getLinkButtonHtml(game.youtube, game.youtubeIcon, "▶", "YouTube")}
+        ${getLinkButtonHtml(game.vkvideo, game.vkvideoIcon, "VK", "VK Видео")}
+        ${getLinkButtonHtml(game.steam, game.steamIcon, "S", "Steam")}
+      `;
+
+      if (!game.youtube && !game.vkvideo && !game.steam) {
+        modalLinks.innerHTML = `<span style="color: var(--muted);">Ссылки не добавлены.</span>`;
+      }
+
+      modalInfo.innerHTML = `
+        <div class="info-box">
+          <span>Разработчик</span>
+          ${escapeHtml(game.developer || "Не указан")}
+        </div>
+        <div class="info-box">
+          <span>Жанр</span>
+          ${escapeHtml(game.genre || "Не указан")}
+        </div>
+        <div class="info-box">
+          <span>Сеттинг</span>
+          ${escapeHtml(game.setting || "Не указан")}
+        </div>
+        <div class="info-box">
+          <span>Год выхода</span>
+          ${escapeHtml(game.year || "Не указан")}
+        </div>
+        <div class="info-box">
+          <span>Наиграно часов</span>
+          ${escapeHtml(game.playedHours ? `${game.playedHours} ч.` : "Не указано")}
+        </div>
+        <div class="info-box">
+          <span>Оценка (1–5 звёзд)</span>
+          ${escapeHtml(game.rating || "Не указана")}
+        </div>
+        <div class="info-box">
+          <span>Иконка оценки</span>
+          ${getIconRatingHtml(game.iconRating) || "Не указана"}
+        </div>
+        <div class="info-box">
+          <span>Статус</span>
+          ${escapeHtml(game.status || "Не указан")}
+        </div>
+      `;
+
+      gameModalOverlay.classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeGameCard() {
+      openedGameId = null;
+      gameModalOverlay.classList.remove("active");
+
+      if (!settingsModalOverlay.classList.contains("active")) {
+        document.body.style.overflow = "";
+      }
+    }
+
+    function getSavedBackgroundSettings() {
+      try {
+        return JSON.parse(localStorage.getItem(BACKGROUND_STORAGE_KEY)) || {
+          image: "",
+          opacity: "0.28"
+        };
+      } catch {
+        return {
+          image: "",
+          opacity: "0.28"
+        };
+      }
+    }
+
+    function saveBackgroundSettings(settings) {
+      localStorage.setItem(BACKGROUND_STORAGE_KEY, JSON.stringify(settings));
+    }
+
+    function normalizeBackgroundOpacity(value) {
+      const numberValue = Number(value);
+
+      if (Number.isNaN(numberValue)) {
+        return "0.28";
+      }
+
+      return String(Math.min(Math.max(numberValue, 0.05), 0.9));
+    }
+
+    function updateBackgroundOpacityLabel() {
+      backgroundOpacityValue.textContent = `${Math.round(Number(backgroundOpacity.value) * 100)}%`;
+    }
+
+    function applyBackgroundSettings(settings) {
+      const image = settings.image || "";
+      const opacity = normalizeBackgroundOpacity(settings.opacity || "0.28");
+
+      if (image) {
+        document.documentElement.style.setProperty("--custom-bg-image", `url("${image.replaceAll('"', '\\"')}")`);
+      } else {
+        document.documentElement.style.setProperty("--custom-bg-image", "none");
+      }
+
+      document.documentElement.style.setProperty("--custom-bg-opacity", opacity);
+
+      backgroundOpacity.value = opacity;
+      backgroundUrl.value = image && !String(image).startsWith("data:") ? image : "";
+      updateBackgroundOpacityLabel();
+    }
+
+    function openSettingsModal() {
+      const settings = getSavedBackgroundSettings();
+      applyBackgroundSettings(settings);
+      backgroundFile.value = "";
+      settingsModalOverlay.classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeSettingsModal() {
+      settingsModalOverlay.classList.remove("active");
+
+      if (!gameModalOverlay.classList.contains("active")) {
+        document.body.style.overflow = "";
+      }
+    }
+
+    search.addEventListener("input", () => {
+      currentPage = 1;
+      renderGames();
+    });
+
+    filterRating.addEventListener("input", () => {
+      currentPage = 1;
+      renderGames();
+    });
+
+    filterIconRating.addEventListener("change", () => {
+      currentPage = 1;
+      renderGames();
+    });
+
+    filterGenre.addEventListener("change", () => {
+      currentPage = 1;
+      renderGames();
+    });
+
+    filterSetting.addEventListener("change", () => {
+      currentPage = 1;
+      renderGames();
+    });
+
+    filterDeveloper.addEventListener("change", () => {
+      currentPage = 1;
+      renderGames();
+    });
+
+    filterStatus.addEventListener("change", () => {
+      currentPage = 1;
+      renderGames();
+    });
+
+    clearFiltersButton.addEventListener("click", () => {
+      search.value = "";
+      filterRating.value = "";
+      filterIconRating.value = "";
+      filterGenre.value = "";
+      filterSetting.value = "";
+      filterDeveloper.value = "";
+      filterStatus.value = "";
+
+      currentPage = 1;
+      renderGames();
+    });
+
+    resetButton.addEventListener("click", resetForm);
+
+    closeModalButton.addEventListener("click", closeGameCard);
+
+    gameModalOverlay.addEventListener("click", event => {
+      if (event.target === gameModalOverlay) closeGameCard();
+    });
+
+    settingsButton.addEventListener("click", openSettingsModal);
+    closeSettingsButton.addEventListener("click", closeSettingsModal);
+
+    settingsModalOverlay.addEventListener("click", event => {
+      if (event.target === settingsModalOverlay) closeSettingsModal();
+    });
+
+    backgroundOpacity.addEventListener("input", () => {
+      updateBackgroundOpacityLabel();
+
+      const currentSettings = getSavedBackgroundSettings();
+      applyBackgroundSettings({
+        image: currentSettings.image || "",
+        opacity: backgroundOpacity.value
+      });
+    });
+
+    saveBackgroundButton.addEventListener("click", async () => {
+      const currentSettings = getSavedBackgroundSettings();
+
+      let image = currentSettings.image || "";
+
+      if (backgroundFile.files[0]) {
+        image = await fileToDataUrl(backgroundFile.files[0]);
+      } else if (backgroundUrl.value.trim()) {
+        image = backgroundUrl.value.trim();
+      }
+
+      const settings = {
+        image,
+        opacity: normalizeBackgroundOpacity(backgroundOpacity.value)
+      };
+
+      saveBackgroundSettings(settings);
+      applyBackgroundSettings(settings);
+      closeSettingsModal();
+    });
+
+    clearBackgroundButton.addEventListener("click", () => {
+      const settings = {
+        image: "",
+        opacity: "0.28"
+      };
+
+      backgroundFile.value = "";
+      backgroundUrl.value = "";
+      saveBackgroundSettings(settings);
+      applyBackgroundSettings(settings);
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        closeGameCard();
+        closeSettingsModal();
+      }
+    });
+
+    modalEditButton.addEventListener("click", () => {
+      if (!openedGameId) return;
+
+      const selectedGame = games.find(game => game.id === openedGameId);
+
+      if (selectedGame) {
+        fillForm(selectedGame);
+        closeGameCard();
+      }
+    });
+
+    modalDeleteButton.addEventListener("click", () => {
+      if (!openedGameId) return;
+      deleteGame(openedGameId);
+    });
+
+    applyBackgroundSettings(getSavedBackgroundSettings());
+    resetForm();
+    syncCollectionOptions();
+    updateHeroStats();
+    renderGames();
+  </script>
+</body>
+</html>
